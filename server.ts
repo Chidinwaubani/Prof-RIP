@@ -140,7 +140,7 @@ async function startServer() {
         try {
           await Promise.race([
             signInAnonymously(cachedFbAuth),
-            new Promise((_, reject) => setTimeout(() => reject(new Error("Auth timeout")), 2500))
+            new Promise((_, reject) => setTimeout(() => reject(new Error("Auth timeout")), 5000))
           ]);
         } catch (authErr: any) {
           // Ignore auth rate limits or timeouts in server environment
@@ -170,7 +170,7 @@ async function startServer() {
         const { collection, getDocs } = await import("firebase/firestore");
         const snapshot = await Promise.race([
           getDocs(collection(fbDb, "tributes")),
-          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Docs timeout")), 3000))
+          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Docs timeout")), 8000))
         ]);
 
         if (snapshot && !snapshot.empty) {
@@ -216,7 +216,7 @@ async function startServer() {
         const { collection, getDocs } = await import("firebase/firestore");
         const snapshot = await Promise.race([
           getDocs(collection(fbDb, "gallery")),
-          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Docs timeout")), 3000))
+          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Docs timeout")), 8000))
         ]);
 
         if (snapshot && !snapshot.empty) {

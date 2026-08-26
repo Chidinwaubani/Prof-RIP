@@ -22,10 +22,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Gilda+Display&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
     <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script crossorigin="anonymous" src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
@@ -304,25 +304,39 @@
             });
         }
 
+        let cachedClientFirestore = null;
         function getFirestoreDb() {
+            if (cachedClientFirestore) return cachedClientFirestore;
             if (typeof firebaseConfig !== 'undefined' && firebaseConfig.firestoreDatabaseId) {
                 try {
-                    return firebase.app().firestore(firebaseConfig.firestoreDatabaseId);
+                    cachedClientFirestore = firebase.app().firestore(firebaseConfig.firestoreDatabaseId);
                 } catch(e) {
                     console.warn("Falling back to default firestore instance:", e);
+                    cachedClientFirestore = firebase.firestore();
                 }
+            } else {
+                cachedClientFirestore = firebase.firestore();
             }
-            return firebase.firestore();
+
+            // Configure resilient polling & streaming transport for sandboxed iframe environments
+            try {
+                cachedClientFirestore.settings({
+                    experimentalAutoDetectLongPolling: true,
+                    experimentalForceLongPolling: true,
+                    useFetchStreams: false,
+                    ignoreUndefinedProperties: true
+                });
+            } catch (e) {
+                // Settings already locked or initialized
+            }
+            return cachedClientFirestore;
         }
 
-        // Force long polling for reliable firestore connection inside sandbox/iframes
+        // Initialize Firestore settings early
         try {
-            getFirestoreDb().settings({
-                experimentalForceLongPolling: true
-            });
-            console.log("Firestore settings updated in tributes.html: experimentalForceLongPolling = true");
+            getFirestoreDb();
         } catch (e) {
-            console.warn("Could not apply Firestore experimentalForceLongPolling setting:", e);
+            console.warn("Could not pre-initialize Firestore settings:", e);
         }
 
         // Error Handling Helper

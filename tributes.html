@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function() {
+            try {
+                var host = window.location.hostname.toLowerCase();
+                var href = window.location.href.toLowerCase();
+                var isDevOrPreview = host === 'localhost' || host === '127.0.0.1' || host.startsWith('ais-dev-') || host.startsWith('ais-pre-');
+                if (!isDevOrPreview && (host.includes('memorial-dr-sunday-nwaubani') || href.includes('memorial-dr-sunday-nwaubani') || (host.endsWith('.run.app') && host !== 'prof-nwaubani.ai.studio'))) {
+                    window.location.replace('https://prof-nwaubani.ai.studio' + window.location.pathname + window.location.search + window.location.hash);
+                }
+            } catch (e) {
+                console.error('Redirect script error:', e);
+            }
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tributes & Memories - Prof. Sunday Nwaubani</title>
+    <link rel="canonical" href="https://prof-nwaubani.ai.studio/tributes.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Gilda+Display&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script crossorigin="anonymous" src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <script>
+        try {
+            localStorage.setItem('splash_entered', 'true');
+            sessionStorage.setItem('splash_entered', 'true');
+        } catch(e) {}
+    </script>
+    <style>
+        :root {
+            --c-splash: #1c2530;
+            --c-bg: #f4f7f9;
+            --c-text: #2c3e50;
+            --c-accent: #6b8eac; /* Muted sky blue */
+            --c-light-gold: #dce5ec; /* Light cloud blue */
+            --f-heading: 'Gilda Display', serif;
+            --f-body: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--c-bg);
+            color: var(--c-text);
+            font-family: var(--f-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            background-image: linear-gradient(180deg, #ffffff 0%, #f4f7f9 100%);
+        }
+
+        h1 {
+            font-family: 'Gilda Display', serif;
+            font-weight: 400;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+        h2, h3, .heading-font {
+            font-family: var(--f-heading);
+            font-weight: 600;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .sub-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-bottom: 1rem;
+            display: block;
+            color: var(--c-accent);
+            font-weight: 600;
+        }
+
+        /* Main Navigation */
+        .main-nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 1.5rem 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(107, 142, 172, 0.2);
+            transform: translateY(0);
+        }
+        .nav-brand {
+            font-family: var(--f-heading);
+            font-size: 1.2rem;
+            color: var(--c-accent);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-menu a {
+            color: var(--c-text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+        .nav-menu a:hover { color: var(--c-accent); }
+        @media (max-width: 768px) {
+            .main-nav { flex-direction: column; gap: 0.75rem; padding: 0.75rem; }
+            .nav-menu { gap: 0.75rem; flex-wrap: wrap; justify-content: center; font-size: 0.8rem; }
+            .tributes-header-section { padding-top: 8.5rem !important; padding-bottom: 3rem !important; }
+        }
+
+        /* Forms & Tributes */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group input[type="text"], .form-group textarea {
+            width: 100%; padding: 1rem; border: 1px solid rgba(107, 142, 172, 0.3); border-radius: 4px; font-family: var(--f-body); font-size: 1rem; background: #fff;
+        }
+        .form-group textarea { min-height: 150px; resize: vertical; }
+        .btn-primary {
+            background: var(--c-accent); color: #fff; border: none; padding: 1rem 2rem; font-family: var(--f-body); text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; border-radius: 4px; transition: background 0.3s;
+        }
+        .btn-primary:hover { background: #5a7a96; }
+        .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+        
+        .messages-feed { margin-top: 4rem; }
+        .message-card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(107, 142, 172, 0.1); }
+        .message-meta { font-family: var(--f-heading); font-size: 1.2rem; color: var(--c-accent); margin-bottom: 0.5rem; }
+        .message-timestamp { font-size: 0.8rem; color: #999; display: block; margin-top: 1rem; }
+        .tribute-image { max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 1rem; cursor: pointer; border: 1px solid rgba(107, 142, 172, 0.2); }
+        .custom-audio { width: 100%; height: 40px; margin-top: 1rem; border-radius: 20px; outline: none; }
+        .like-btn { background: transparent; border: 1px solid rgba(107, 142, 172, 0.2); padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; font-size: 0.9rem; margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; color: var(--c-text); }
+        .like-btn:hover { background: rgba(107, 142, 172, 0.05); }
+        .like-btn.liked { background: rgba(255, 68, 68, 0.1); border-color: rgba(255, 68, 68, 0.3); color: #ff4444; }
+
+        /* Footer */
+        footer { padding: 8rem 5vw 4rem; text-align: center; background: #fff; border-top: 1px solid var(--c-light-gold); }
+        .footer-heading { font-size: clamp(4rem, 12vw, 10rem); color: var(--c-accent); margin-bottom: 1rem; }
+        .footer-divider { height: 1px; background: var(--c-light-gold); margin: 4rem 0; }
+        .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; }
+        .footer-bottom a { color: var(--c-accent); text-decoration: none; margin-left: 1rem; }
+        .final-name { font-family: var(--f-heading); font-size: 2.5rem; margin-top: 3rem; color: var(--c-text); }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="main-nav" id="main-nav">
+        <a href="index.html" class="nav-brand">PROF. S. NWAUBANI</a>
+        <ul class="nav-menu">
+            <li><a href="index.html#bio">The Man</a></li>
+            <li><a href="index.html#biography">Biography</a></li>
+            <li><a href="index.html#obituary">Obituary</a></li>
+            <li><a href="index.html#gallery">Gallery</a></li>
+            <li><a href="tributes.html">Tributes</a></li>
+            <li><a href="index.html#donations">Donations</a></li>
+        </ul>
+    </nav>
+
+    <section class="tributes-header-section" style="padding: 12rem 5vw 6rem; max-width: 1200px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <h1 style="font-size: 3rem; color: var(--c-accent); margin-bottom: 1rem;">Tributes & Memories</h1>
+            <p style="font-size: 1.2rem; color: rgba(44, 62, 80, 0.7);">In honour of Prof. Sunday Nwaubani</p>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: center; margin-top: 2rem;">
+                <input type="text" id="tribute-search" placeholder="Search by name or keyword..." oninput="filterTributes()" style="padding: 0.6rem 1.2rem; border: 1px solid rgba(107, 142, 172, 0.3); border-radius: 30px; min-width: 260px; font-family: var(--f-body); font-size: 0.95rem; outline: none; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                <select id="tribute-category" onchange="filterTributes()" style="padding: 0.6rem 1.2rem; border: 1px solid rgba(107, 142, 172, 0.3); border-radius: 30px; background: #ffffff; cursor: pointer; font-family: var(--f-body); font-size: 0.95rem; outline: none;">
+                    <option value="all">All Relationships</option>
+                    <option value="family">Family</option>
+                    <option value="friends">Friends</option>
+                    <option value="colleagues">Colleagues</option>
+                </select>
+                <select id="tribute-sort" onchange="filterTributes()" style="padding: 0.6rem 1.2rem; border: 1px solid rgba(107, 142, 172, 0.3); border-radius: 30px; background: #ffffff; cursor: pointer; font-family: var(--f-body); font-size: 0.95rem; outline: none;">
+                    <option value="recent">Sort: Recent</option>
+                    <option value="oldest">Sort: Oldest</option>
+                    <option value="relationship">Sort: Relationship</option>
+                    <option value="name">Sort: Name A-Z</option>
+                </select>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap;" id="category-pills">
+                <button class="pill-btn active" onclick="selectCategoryPill('all', this)" style="padding: 0.4rem 1.1rem; border-radius: 20px; border: 1px solid rgba(107, 142, 172, 0.3); background: var(--c-accent); color: #fff; cursor: pointer; font-size: 0.85rem; font-family: var(--f-body); transition: all 0.2s;">All Tributes</button>
+                <button class="pill-btn" onclick="selectCategoryPill('family', this)" style="padding: 0.4rem 1.1rem; border-radius: 20px; border: 1px solid rgba(107, 142, 172, 0.3); background: #ffffff; color: var(--c-text); cursor: pointer; font-size: 0.85rem; font-family: var(--f-body); transition: all 0.2s;">Family</button>
+                <button class="pill-btn" onclick="selectCategoryPill('friends', this)" style="padding: 0.4rem 1.1rem; border-radius: 20px; border: 1px solid rgba(107, 142, 172, 0.3); background: #ffffff; color: var(--c-text); cursor: pointer; font-size: 0.85rem; font-family: var(--f-body); transition: all 0.2s;">Friends</button>
+                <button class="pill-btn" onclick="selectCategoryPill('colleagues', this)" style="padding: 0.4rem 1.1rem; border-radius: 20px; border: 1px solid rgba(107, 142, 172, 0.3); background: #ffffff; color: var(--c-text); cursor: pointer; font-size: 0.85rem; font-family: var(--f-body); transition: all 0.2s;">Colleagues</button>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; width: 100%; gap: 3rem;">
+            <div style="width: 100%; max-width: 650px; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); padding: 2.5rem; border-radius: 12px; border: 1px solid rgba(107, 142, 172, 0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.02);">
+                <form id="tribute-form" onsubmit="submitTribute(event)">
+                    <div class="form-group"><input type="text" id="trib-name" placeholder="Full Name" required></div>
+                    <div class="form-group"><input type="text" id="trib-rel" placeholder="Relationship to deceased" required></div>
+                    <div class="form-group"><textarea id="trib-msg" placeholder="Your message or memory..." required></textarea></div>
+                    
+                    <div class="form-group" style="background: rgba(107, 142, 172, 0.03); padding: 1.5rem; border: 1px dashed rgba(107, 142, 172, 0.3); border-radius: 8px; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 1.5rem;">
+                        
+                        <!-- Image Upload -->
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="font-family: var(--f-heading); font-size: 1rem; color: var(--c-text); font-weight: 600;">Add a Photo <span style="font-size: 0.7rem; font-family: var(--f-body); background: rgba(107, 142, 172, 0.1); color: var(--c-accent); padding: 2px 6px; border-radius: 4px; vertical-align: middle; margin-left: 0.5rem;">Optional</span></label>
+                            </div>
+                            <p style="font-size: 0.85rem; color: rgba(44, 62, 80, 0.6); margin-bottom: 0.5rem;">Share a photo of yourself or a memory with Prof. Nwaubani.</p>
+                            
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <button type="button" onclick="document.getElementById('trib-image').click()" style="background: #fff; border: 1px solid rgba(107, 142, 172, 0.3); border-radius: 6px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--c-text); font-size: 0.9rem; transition: all 0.2s ease;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                    Select Image
+                                </button>
+                                <input type="file" id="trib-image" accept="image/jpeg, image/png, image/webp" onchange="previewImage(event)" style="display: none;">
+                                
+                                <div id="image-preview-container" style="display: none; align-items: center; gap: 1rem;">
+                                    <img id="image-preview" src="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(107, 142, 172, 0.2);">
+                                    <button type="button" onclick="clearImage()" style="background: transparent; border: none; color: #ff4444; cursor: pointer; font-size: 0.8rem; text-decoration: underline; padding: 0;">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr style="border: none; border-top: 1px dashed rgba(107, 142, 172, 0.2); margin: 0;">
+                    </div>
+                    
+                    <button type="submit" id="btn-submit-tribute" class="btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;">SUBMIT TRIBUTE</button>
+                    <div id="submit-status" style="margin-top: 1rem; font-size: 0.9rem; display: none; padding: 1rem; border-radius: 4px;"></div>
+                </form>
+            </div>
+            
+            <div style="text-align: center; margin: 3rem 0 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.75rem;">
+                    <span id="tribute-count" style="font-size: 1.2rem; font-weight: 500; color: var(--c-accent); background: rgba(107, 142, 172, 0.1); padding: 0.5rem 1.5rem; border-radius: 20px;">💬 0 Tributes Shared</span>
+                    <span id="firebase-status" style="font-size: 0.85rem; font-weight: 500; color: #f39c12; background: rgba(243, 156, 18, 0.1); padding: 0.4rem 1rem; border-radius: 20px; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.3s ease;">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #f39c12; display: inline-block; animation: pulse 1.5s infinite;"></span>
+                        Connecting Live Sync...
+                    </span>
+                </div>
+            </div>
+
+            <div class="messages-feed" id="messages-feed" style="width: 100%; margin-top: 1rem;">
+                <div id="tributes-loading" style="text-align: center; padding: 2rem; color: var(--c-accent);">
+                    Loading tributes...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-heading">NWAUBANI</div>
+        <div>A tribute created with love by the family</div>
+        <div class="footer-divider"></div>
+        <div class="footer-bottom">
+            <div>© 2026 The Nwaubani Family</div>
+            <div>
+                <a href="index.html#bio">The Man</a>
+                <a href="index.html#biography">Biography</a>
+                <a href="index.html#gallery">Gallery</a>
+                <a href="index.html#donations">Donations</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth Scroll
+        const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // Firebase Config (for consistency)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBswlLlmXEn_ltjJXGYK5ceDaZ0_8bsyHE",
+            authDomain: "nwaubani-memorial.firebaseapp.com",
+            projectId: "nwaubani-memorial",
+            storageBucket: "nwaubani-memorial.firebasestorage.app",
+            messagingSenderId: "808028425638",
+            appId: "1:808028425638:web:ef158cd323a5da279fd367",
+            measurementId: "G-NCSHBNXCK6",
+            firestoreDatabaseId: "ai-studio-memorialprofsund-2209ed84-cb59-4daa-a68a-569b1d4d7265"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        // Ensure anonymous authentication for Firestore access if not already signed in
+        if (firebase.auth) {
+            firebase.auth().onAuthStateChanged(user => {
+                if (!user) {
+                    firebase.auth().signInAnonymously().catch(err => {
+                        if (err?.code !== 'auth/too-many-requests') {
+                            console.warn("Anonymous auth notice:", err?.message || err);
+                        }
+                    });
+                }
+            });
+        }
+
+        function getFirestoreDb() {
+            if (typeof firebaseConfig !== 'undefined' && firebaseConfig.firestoreDatabaseId) {
+                try {
+                    return firebase.app().firestore(firebaseConfig.firestoreDatabaseId);
+                } catch(e) {
+                    console.warn("Falling back to default firestore instance:", e);
+                }
+            }
+            return firebase.firestore();
+        }
+
+        // Force long polling for reliable firestore connection inside sandbox/iframes
+        try {
+            getFirestoreDb().settings({
+                experimentalForceLongPolling: true
+            });
+            console.log("Firestore settings updated in tributes.html: experimentalForceLongPolling = true");
+        } catch (e) {
+            console.warn("Could not apply Firestore experimentalForceLongPolling setting:", e);
+        }
+
+        // Error Handling Helper
+        const OperationType = {
+            CREATE: 'create',
+            UPDATE: 'update',
+            DELETE: 'delete',
+            LIST: 'list',
+            GET: 'get',
+            WRITE: 'write',
+        };
+
+        function handleFirestoreError(error, operationType, path) {
+            const errInfo = {
+                error: error instanceof Error ? error.message : String(error),
+                authInfo: {
+                    userId: firebase.auth().currentUser?.uid || null,
+                    email: firebase.auth().currentUser?.email || null,
+                },
+                operationType,
+                path
+            };
+            console.error('Firestore Error: ', JSON.stringify(errInfo));
+        }
+
+        // Tributes
+        let imageFile = null;
+
+        // Image Preview
+        window.previewImage = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image must be less than 5MB');
+                    event.target.value = '';
+                    return;
+                }
+                imageFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('image-preview').src = e.target.result;
+                    document.getElementById('image-preview-container').style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+        };
+
+        window.clearImage = function() {
+            document.getElementById('trib-image').value = '';
+            document.getElementById('image-preview-container').style.display = 'none';
+            document.getElementById('image-preview').src = '';
+            imageFile = null;
+        };
+
+        window.consolidateTributes = async function() {
+            try {
+                const db = getFirestoreDb();
+                const querySnapshot = await db.collection('tributes').get();
+                const allTributesList = [];
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    allTributesList.push({
+                        id: doc.id,
+                        ...data,
+                        timestamp: data.timestamp ? (typeof data.timestamp.toDate === 'function' ? data.timestamp.toDate().toISOString() : data.timestamp) : null
+                    });
+                });
+
+                // Save all tributes inside an array field in a single target document
+                const targetDocRef = db.collection('tributes_archive').doc('all_consolidated');
+                await targetDocRef.set({ tributes: allTributesList }, { merge: true });
+                console.log("[Data Flow | Client] Successfully consolidated tributes to 'tributes_archive/all_consolidated'");
+            } catch (error) {
+                console.warn("[Data Flow | Client] Archive consolidation notice:", error?.message || error);
+            }
+        };
+
+        // Audio Preview (File)
+        window.submitTribute = async function(e) {
+            e.preventDefault();
+            const btnSubmit = document.getElementById('btn-submit-tribute');
+            const statusDiv = document.getElementById('submit-status');
+            
+            btnSubmit.disabled = true;
+            btnSubmit.innerText = 'UPLOADING...';
+            statusDiv.style.display = 'none';
+
+            const name = document.getElementById('trib-name').value;
+            const rel = document.getElementById('trib-rel').value;
+            const msg = document.getElementById('trib-msg').value;
+            
+            let imageURL = "";
+
+            try {
+                // Upload Image to ImgBB
+                if (imageFile) {
+                    const formData = new FormData();
+                    formData.append('image', imageFile);
+                    formData.append('key', '544ac9dd6827184a6131ea7c3508277e');
+
+                    const response = await fetch('https://api.imgbb.com/1/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        imageURL = data.data.url;
+                    } else {
+                        console.error('ImgBB upload failed:', data);
+                    }
+                }
+
+                // Save to Firebase Firestore (Client-side primary)
+                let firebaseSuccess = false;
+                try {
+                    const db = getFirestoreDb();
+                    const newTributeData = {
+                        name: name || "Anonymous",
+                        relationship: rel || "Not specified",
+                        message: msg || "",
+                        imageURL: imageURL || null,
+                        audioURL: "",
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        likes: 0,
+                        approved: true
+                    };
+
+                    const docRef = await db.collection('tributes').add(newTributeData);
+                    console.log("[Data Flow | Client] Successfully saved tribute directly to Firebase Firestore, ID: " + docRef.id);
+                    firebaseSuccess = true;
+
+                    // Trigger consolidation
+                    await window.consolidateTributes();
+                } catch (fbError) {
+                    console.warn("[Data Flow | Client] Firestore direct submit notice (falling back to server API):", fbError?.message || fbError);
+                }
+
+                // Save to local JSON Database
+                const submitHeaders = { 'Content-Type': 'application/json' };
+                if (typeof googleOAuthToken !== 'undefined' && googleOAuthToken) {
+                    submitHeaders['X-Google-OAuth-Token'] = googleOAuthToken;
+                }
+                const response = await fetch('/api/tributes/submit', {
+                    method: 'POST',
+                    headers: submitHeaders,
+                    body: JSON.stringify({
+                        name: name,
+                        relationship: rel,
+                        message: msg,
+                        imageURL: imageURL,
+                        audioURL: ""
+                    }),
+                });
+
+                if (!response.ok && !firebaseSuccess) {
+                    throw new Error("Failed to submit tribute to data servers.");
+                }
+
+                // Success
+                statusDiv.innerText = 'Your tribute has been submitted successfully.';
+                statusDiv.style.color = '#4CAF50';
+                statusDiv.style.background = 'rgba(76, 175, 80, 0.1)';
+                statusDiv.style.display = 'block';
+                
+                // Reset form
+                document.getElementById('tribute-form').reset();
+                clearImage();
+
+                // Reload layout on success
+                await loadTributesFromServer();
+
+            } catch (error) {
+                console.error("Error submitting tribute: ", error);
+                statusDiv.innerText = `Upload failed: ${error.message}`;
+                statusDiv.style.color = '#ff4444';
+                statusDiv.style.background = 'rgba(255, 68, 68, 0.1)';
+                statusDiv.style.display = 'block';
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.innerText = 'SUBMIT TRIBUTE';
+            }
+        };
+
+        window.handleImageLoadError = function(img) {
+            const local = img.getAttribute('data-local');
+            const drive = img.getAttribute('data-drive');
+            const orig = img.getAttribute('data-url');
+
+            if (local && img.src !== window.location.origin + local && !img.src.endsWith(local)) {
+                img.src = local;
+            } else if (orig && img.src !== orig) {
+                img.src = orig;
+            } else if (drive && img.src !== drive) {
+                img.src = drive;
+            } else {
+                img.onerror = null;
+                img.style.display = 'none';
+            }
+        };
+
+        function timeAgo(date) {
+            if (!date) return 'Just now';
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours ago";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes ago";
+            return Math.floor(seconds) + " seconds ago";
+        }
+
+        window.likeTribute = async function(id, currentLikes, btnElement) {
+            const likedTributes = JSON.parse(localStorage.getItem('liked_tributes') || '{}');
+            if (likedTributes[id]) return; // Already liked
+
+            try {
+                const response = await fetch('/api/tributes/like', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ id })
+                });
+
+                if (response.ok) {
+                    likedTributes[id] = true;
+                    localStorage.setItem('liked_tributes', JSON.stringify(likedTributes));
+                    btnElement.classList.add('liked');
+                    btnElement.innerHTML = `❤️ ${currentLikes + 1}`;
+                }
+            } catch (error) {
+                console.error("Error liking tribute: ", error);
+            }
+        };
+
+        let allTributes = [];
+        let currentPage = 1;
+        const itemsPerPage = 50;
+
+        window.selectCategoryPill = function(catValue, btn) {
+            document.querySelectorAll('.pill-btn').forEach(b => {
+                b.style.background = '#ffffff';
+                b.style.color = 'var(--c-text)';
+            });
+            btn.style.background = 'var(--c-accent)';
+            btn.style.color = '#ffffff';
+            
+            const catSelect = document.getElementById('tribute-category');
+            if (catSelect) {
+                catSelect.value = catValue;
+            }
+            filterTributes();
+        };
+
+        window.filterTributes = function() {
+            currentPage = 1;
+            renderTributes();
+        };
+
+        window.goToPage = function(pageNum) {
+            currentPage = pageNum;
+            renderTributes();
+            const feed = document.getElementById('messages-feed');
+            if (feed) {
+                feed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        function renderTributes() {
+            const feed = document.getElementById('messages-feed');
+            const countSpan = document.getElementById('tribute-count');
+            const searchQuery = (document.getElementById('tribute-search')?.value || '').toLowerCase();
+            const sortOrder = document.getElementById('tribute-sort')?.value || 'recent';
+            const categoryFilter = document.getElementById('tribute-category')?.value || 'all';
+            
+            const likedTributes = JSON.parse(localStorage.getItem('liked_tributes') || '{}');
+            
+            let filteredTributes = allTributes.filter(t => {
+                const data = t.data || {};
+                const name = (data.name || '').toLowerCase();
+                const message = (data.message || '').toLowerCase();
+                const rel = (data.relationship || '').toLowerCase();
+                
+                const matchesSearch = !searchQuery || name.includes(searchQuery) || message.includes(searchQuery) || rel.includes(searchQuery);
+                if (!matchesSearch) return false;
+
+                if (categoryFilter === 'family') {
+                    return rel.includes('family') || rel.includes('sister') || rel.includes('brother') || rel.includes('son') || rel.includes('daughter') || rel.includes('wife') || rel.includes('cousin') || rel.includes('nephew') || rel.includes('niece') || rel.includes('uncle') || rel.includes('aunt') || rel.includes('in-law') || rel.includes('parent') || rel.includes('child');
+                } else if (categoryFilter === 'friends') {
+                    return rel.includes('friend') || rel.includes('peer') || rel.includes('neighbor');
+                } else if (categoryFilter === 'colleagues') {
+                    return rel.includes('colleague') || rel.includes('student') || rel.includes('staff') || rel.includes('associate') || rel.includes('co-worker') || rel.includes('coworker') || rel.includes('professional') || rel.includes('academic') || rel.includes('university') || rel.includes('faculty');
+                }
+                return true;
+            });
+            
+            const getTimestampMillis = (ts) => {
+                if (!ts) return 0;
+                if (typeof ts.toMillis === 'function') return ts.toMillis();
+                if (typeof ts.toDate === 'function') return ts.toDate().getTime();
+                if (ts.seconds !== undefined) return ts.seconds * 1000;
+                if (ts instanceof Date) return ts.getTime();
+                const parsed = new Date(ts).getTime();
+                return isNaN(parsed) ? 0 : parsed;
+            };
+
+            if (sortOrder === 'recent') {
+                filteredTributes.sort((a,b) => getTimestampMillis(b.data ? b.data.timestamp : null) - getTimestampMillis(a.data ? a.data.timestamp : null));
+            } else if (sortOrder === 'oldest') {
+                filteredTributes.sort((a,b) => getTimestampMillis(a.data ? a.data.timestamp : null) - getTimestampMillis(b.data ? b.data.timestamp : null));
+            } else if (sortOrder === 'relationship') {
+                filteredTributes.sort((a,b) => ((a.data && a.data.relationship) || '').localeCompare((b.data && b.data.relationship) || ''));
+            } else if (sortOrder === 'name') {
+                filteredTributes.sort((a,b) => ((a.data && a.data.name) || '').localeCompare((b.data && b.data.name) || ''));
+            }
+            
+            let html = '';
+            const totalItems = filteredTributes.length;
+            
+            if (totalItems === 0) {
+                feed.innerHTML = '<p style="text-align: center; color: var(--c-accent); padding: 2rem;">No tributes found matching your criteria.</p>';
+                if (countSpan) countSpan.innerText = `💬 0 Tributes Shared`;
+                return;
+            }
+
+            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+            const currentTributes = filteredTributes.slice(startIndex, endIndex);
+
+            if (countSpan) {
+                countSpan.innerText = `💬 ${totalItems} Tributes Shared (${startIndex + 1}–${endIndex} shown)`;
+            }
+
+            html += '<div style="display: flex; flex-direction: column; gap: 2rem;">';
+
+            currentTributes.forEach((item) => {
+                const data = item.data || {};
+                const id = item.id;
+                let date = null;
+                if (data.timestamp) {
+                    if (typeof data.timestamp.toDate === 'function') {
+                        date = data.timestamp.toDate();
+                    } else if (data.timestamp instanceof Date) {
+                        date = data.timestamp;
+                    } else {
+                        date = new Date(data.timestamp);
+                    }
+                }
+                const timeString = timeAgo(date);
+                const isLiked = likedTributes[id];
+                
+                html += `
+                    <div class="message-card tribute-card-anim" style="opacity:0; transform:translateY(20px); background: #ffffff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; font-family: var(--f-mono);">
+                             <div style="font-size: 0.85rem; color: #666; font-style: italic;">
+                                ${timeString || ''}
+                             </div>
+                             <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="likeTribute('${id}', ${data.likes || 0}, this)" style="background: none; border: none; cursor: pointer; color: var(--c-accent); display: flex; align-items: center; gap: 0.3rem;">
+                                 ${isLiked ? '❤️' : '🤍'} ${data.likes || 0} Like
+                             </button>
+                        </div>
+                        <p style="line-height: 1.6; color: #333; margin-bottom: 1rem; white-space: pre-wrap;">${data.message || ''}</p>
+                        <div style="text-align: right; font-weight: bold; color: var(--c-accent); margin-bottom: 1rem;">${data.name || ''} ${data.relationship ? `<span style="font-weight: normal; color: #666;">(${data.relationship})</span>` : ''}</div>
+                        ${data.audioURL ? `<audio controls class="custom-audio" src="${data.audioURL}" style="margin-top: 1rem; width: 100%; height: 40px;"></audio>` : ''}
+                        ${(data.localUrl || data.imageURL || data.driveUrl) ? `<div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <img src="${data.localUrl || data.imageURL || data.driveUrl}"
+                                 data-url="${data.imageURL || ''}"
+                                 data-local="${data.localUrl || ''}"
+                                 data-drive="${data.driveUrl || ''}"
+                                 onerror="handleImageLoadError(this)"
+                                 alt="Tribute photo"
+                                 style="width: 100px; height: 100px; border-radius: 8px; object-fit: cover; cursor: pointer;"
+                                 onclick="window.open('${data.localUrl || data.imageURL || data.driveUrl}', '_blank')">
+                        </div>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            if (totalPages > 1) {
+                html += `
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 3.5rem; margin-bottom: 2rem;">
+                        <div style="font-size: 0.9rem; color: #666; font-family: var(--f-body);">
+                            Showing page <strong>${currentPage}</strong> of <strong>${totalPages}</strong> (${totalItems} tributes, 50 per page)
+                        </div>
+                        <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; justify-content: center;">
+                            <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled style="opacity: 0.4; cursor: not-allowed; padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid #ccc; background: #f8f8f8; font-family: var(--f-body);"' : 'style="padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid var(--c-accent); background: #fff; color: var(--c-accent); cursor: pointer; font-family: var(--f-body); font-weight: 500;"'}>
+                                ‹ Prev
+                            </button>
+                `;
+                
+                for (let p = 1; p <= totalPages; p++) {
+                    const isActive = p === currentPage;
+                    html += `
+                        <button onclick="goToPage(${p})" style="padding: 0.5rem 0.95rem; border-radius: 20px; border: 1px solid ${isActive ? 'var(--c-accent)' : '#ddd'}; background: ${isActive ? 'var(--c-accent)' : '#fff'}; color: ${isActive ? '#fff' : '#333'}; font-weight: ${isActive ? 'bold' : 'normal'}; cursor: pointer; font-family: var(--f-body);">
+                            ${p}
+                        </button>
+                    `;
+                }
+                
+                html += `
+                            <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled style="opacity: 0.4; cursor: not-allowed; padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid #ccc; background: #f8f8f8; font-family: var(--f-body);"' : 'style="padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid var(--c-accent); background: #fff; color: var(--c-accent); cursor: pointer; font-family: var(--f-body); font-weight: 500;"'}>
+                                Next ›
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            feed.innerHTML = html;
+            
+            // Animate the cards
+            if (typeof gsap !== 'undefined') {
+                gsap.fromTo('.tribute-card-anim', 
+                    { opacity: 0, y: 25, scale: 0.98 },
+                    { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.05, ease: "power2.out" }
+                );
+            } else {
+                document.querySelectorAll('.tribute-card-anim').forEach((el, idx) => {
+                    el.style.transition = `all 0.4s ease ${idx * 0.05}s`;
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0) scale(1)';
+                });
+            }
+        }
+
+        window.loadMoreTributes = function() {
+            visibleTributesCount += 6;
+            renderTributes();
+        };
+
+        function normalizeTribute(item) {
+            if (!item) return null;
+            const d = item.data || item;
+            let rawId = item.id || d.id || `t_${Date.now()}_${Math.floor(Math.random()*10000)}`;
+            const id = String(rawId).replace(/^\/+/, '').replace(/[\/\s]/g, '_');
+            const name = d.name || item.name || "Anonymous";
+            const relationship = d.relationship || item.relationship || "Colleague/Friend";
+            const message = d.message || item.message || "";
+            const imageURL = d.imageURL || item.imageURL || "";
+            const audioURL = d.audioURL || item.audioURL || "";
+            let timestamp = d.timestamp || item.timestamp || new Date().toISOString();
+            const likes = (d.likes !== undefined ? d.likes : item.likes) || 0;
+            const approved = d.approved !== false && item.approved !== false;
+
+            const normalizedData = {
+                name,
+                relationship,
+                message,
+                imageURL,
+                audioURL,
+                timestamp,
+                likes,
+                approved
+            };
+
+            return {
+                id,
+                name,
+                relationship,
+                message,
+                imageURL,
+                audioURL,
+                timestamp,
+                likes,
+                approved,
+                data: normalizedData
+            };
+        }
+
+        let unsubscribeTributes = null;
+        let liveSyncInterval = null;
+
+        async function fetchWithRetry(url, options = {}, retries = 3, delay = 600) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok || i === retries - 1) return res;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                }
+            }
+            return fetch(url, options);
+        }
+
+        // Fetch tributes with live sync from Firebase and Express server fallback
+        async function loadTributesFromServer() {
+            let serverTributesList = [];
+
+            // 1. Fetch server tributes first as rapid initial view
+            try {
+                const res = await fetchWithRetry('/api/tributes', {}, 3, 600);
+                if (res && res.ok) {
+                    const rawData = await res.json();
+                    serverTributesList = rawData.map(normalizeTribute).filter(Boolean);
+                    console.log(`[Data Flow | Client] Fetched ${serverTributesList.length} tributes from local server database in tributes.html.`);
+                    
+                    if (serverTributesList.length > 0) {
+                        allTributes = [...serverTributesList];
+                        allTributes.sort((a,b) => {
+                            const dateA = a.data.timestamp ? new Date(a.data.timestamp) : 0;
+                            const dateB = b.data.timestamp ? new Date(b.data.timestamp) : 0;
+                            return dateB - dateA;
+                        });
+                        renderTributes();
+                    }
+                }
+            } catch (error) {
+                console.error("[Data Flow | Client] Error loading initial server tributes:", error);
+            }
+
+            // Fallback Polling Function
+            function startServerPolling() {
+                if (liveSyncInterval) return; // Already polling
+                console.log("[Data Flow | Client] Starting server fallback polling for real-time tributes in tributes.html...");
+                
+                const statusBadge = document.getElementById('firebase-status');
+                if (statusBadge) {
+                    statusBadge.style.color = '#27ae60';
+                    statusBadge.style.background = 'rgba(39, 174, 96, 0.1)';
+                    statusBadge.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background-color: #27ae60; display: inline-block; box-shadow: 0 0 8px #27ae60;"></span> Live Sync Active`;
+                }
+
+                liveSyncInterval = setInterval(async () => {
+                    try {
+                        const res = await fetch('/api/tributes');
+                        if (res.ok) {
+                            const rawData = await res.json();
+                            const polledTributes = rawData.map(normalizeTribute).filter(Boolean);
+                            
+                            const currentS = JSON.stringify(allTributes.map(t => ({ id: t.id, likes: t.data.likes, approved: t.data.approved })));
+                            const polledS = JSON.stringify(polledTributes.map(t => ({ id: t.id, likes: t.data.likes, approved: t.data.approved })));
+                            
+                            if (currentS !== polledS || allTributes.length !== polledTributes.length) {
+                                console.log(`[Data Flow | Client] Polled update: tributes updated in tributes.html (${polledTributes.length} total).`);
+                                allTributes = polledTributes;
+                                allTributes.sort((a,b) => {
+                                    const dateA = a.data.timestamp ? new Date(a.data.timestamp) : 0;
+                                    const dateB = b.data.timestamp ? new Date(b.data.timestamp) : 0;
+                                    return dateB - dateA;
+                                });
+                                renderTributes();
+                            }
+                        }
+                    } catch (err) {
+                        console.warn("[Data Flow | Client] Real-time polling fetch failed:", err);
+                    }
+                }, 5000);
+            }
+
+            // 2. Set up real-time listener to Firebase Firestore
+            try {
+                const db = getFirestoreDb();
+                if (unsubscribeTributes) {
+                    unsubscribeTributes();
+                }
+
+                let fbTributesList = [];
+                let archiveTributesList = [];
+
+                const mergeAndRender = () => {
+                    const uniqueTributesMap = new Map();
+
+                    // 1. Always keep server-side / local ones
+                    serverTributesList.forEach(t => {
+                        const norm = normalizeTribute(t);
+                        if (norm && norm.id) {
+                            uniqueTributesMap.set(norm.id, norm);
+                        }
+                    });
+
+                    // 2. Add archive ones
+                    archiveTributesList.forEach(archT => {
+                        const norm = normalizeTribute(archT);
+                        if (norm && norm.id) {
+                            if (uniqueTributesMap.has(norm.id)) {
+                                const existing = uniqueTributesMap.get(norm.id);
+                                uniqueTributesMap.set(norm.id, normalizeTribute({ ...existing, ...norm, data: { ...existing.data, ...norm.data } }));
+                            } else {
+                                uniqueTributesMap.set(norm.id, norm);
+                            }
+                        }
+                    });
+
+                    // 3. Merge Firebase ones
+                    fbTributesList.forEach(rawFb => {
+                        const fbT = normalizeTribute(rawFb);
+                        if (!fbT) return;
+
+                        let matchedKey = null;
+                        if (uniqueTributesMap.has(fbT.id)) {
+                            matchedKey = fbT.id;
+                        } else {
+                            const rName = (fbT.name || '').trim().toLowerCase();
+                            const rMsg = (fbT.message || '').trim();
+                            for (let [key, val] of uniqueTributesMap.entries()) {
+                                const vName = (val.name || '').trim().toLowerCase();
+                                const vMsg = (val.message || '').trim();
+                                if (vName && rName && vName === rName && vMsg && rMsg && vMsg === rMsg) {
+                                    matchedKey = key;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (matchedKey) {
+                            const existing = uniqueTributesMap.get(matchedKey);
+                            uniqueTributesMap.set(matchedKey, normalizeTribute({ ...existing, ...fbT, data: { ...existing.data, ...fbT.data } }));
+                        } else {
+                            uniqueTributesMap.set(fbT.id, fbT);
+                        }
+                    });
+
+                    allTributes = Array.from(uniqueTributesMap.values());
+                    
+                    // Sort by newest first
+                    allTributes.sort((a,b) => {
+                        const dateA = a.data.timestamp ? new Date(a.data.timestamp) : 0;
+                        const dateB = b.data.timestamp ? new Date(b.data.timestamp) : 0;
+                        return dateB - dateA;
+                    });
+                    
+                    renderTributes();
+                };
+
+                // Asynchronously fetch consolidated backup archive
+                try {
+                    db.collection('tributes_archive').doc('all_consolidated').get().then((docSnapshot) => {
+                        if (docSnapshot.exists) {
+                            const data = docSnapshot.data();
+                            if (data && Array.isArray(data.tributes)) {
+                                archiveTributesList = data.tributes.map(normalizeTribute).filter(Boolean);
+                                console.log(`Live sync: fetched ${archiveTributesList.length} archived tributes.`);
+                                mergeAndRender();
+                            }
+                        }
+                    }).catch((err) => {
+                        console.warn("Could not load from tributes_archive:", err);
+                    });
+                } catch (e) {
+                    console.warn("Archive fetch skipped:", e);
+                }
+
+                unsubscribeTributes = db.collection('tributes').onSnapshot((snapshot) => {
+                    if (liveSyncInterval) {
+                        clearInterval(liveSyncInterval);
+                        liveSyncInterval = null;
+                    }
+
+                    fbTributesList = [];
+                    snapshot.forEach((doc) => {
+                        const data = doc.data();
+                        fbTributesList.push(normalizeTribute({
+                            id: doc.id,
+                            ...data
+                        }));
+                    });
+
+                    console.log(`Live sync: received ${fbTributesList.length} tributes from Firebase Firestore.`);
+
+                    const statusBadge = document.getElementById('firebase-status');
+                    if (statusBadge) {
+                        statusBadge.style.color = '#27ae60';
+                        statusBadge.style.background = 'rgba(39, 174, 96, 0.1)';
+                        statusBadge.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background-color: #27ae60; display: inline-block;"></span> Live Connected`;
+                    }
+
+                    mergeAndRender();
+
+                    // If Firestore is empty or missing server tributes, seed Firestore automatically so live sync has all data
+                    if ((snapshot.empty || fbTributesList.length < serverTributesList.length) && serverTributesList.length > 0) {
+                        console.log("Seeding missing tributes to Firebase Firestore...");
+                        serverTributesList.forEach(st => {
+                            const norm = normalizeTribute(st);
+                            if (norm && norm.id) {
+                                db.collection('tributes').doc(norm.id).set(norm.data, { merge: true }).catch(() => {});
+                            }
+                        });
+                    }
+                }, (error) => {
+                    console.warn("Firebase Firestore subscription permission/connection error. Falling back to Live Server Polling:", error);
+                    
+                    if (serverTributesList.length > 0) {
+                        allTributes = [...serverTributesList];
+                    }
+                    renderTributes();
+                    startServerPolling();
+                });
+
+            } catch (error) {
+                console.warn("Firebase setup or subscription failed. Falling back to Live Server Polling:", error);
+                
+                if (serverTributesList.length > 0) {
+                    allTributes = [...serverTributesList];
+                }
+                renderTributes();
+                startServerPolling();
+            }
+        }
+        loadTributesFromServer();
+    </script>
+</body>
+</html>

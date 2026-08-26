@@ -1,0 +1,6 @@
+{
+  "name": "Memorial: Prof. Sunday Nwaubani",
+  "description": "A tribute and memorial website for Prof. Sunday Nwaubani.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

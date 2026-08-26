@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Tribute": {
+      "title": "Tribute",
+      "description": "A tribute or memory shared by a visitor.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the person leaving the tribute." },
+        "relationship": { "type": "string", "description": "Relationship to Prof. Nwaubani." },
+        "message": { "type": "string", "description": "The tribute message." },
+        "imageURL": { "type": "string", "format": "uri", "description": "Optional image URL." },
+        "audioURL": { "type": "string", "format": "uri", "description": "Optional audio URL." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "likes": { "type": "number", "description": "Number of likes." },
+        "approved": { "type": "boolean", "description": "Moderation status." }
+      },
+      "required": ["name", "relationship", "message", "timestamp", "likes", "approved"]
+    },
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "description": "An image uploaded to the memorial gallery.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "credit": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "credit", "timestamp"]
+    }
+  },
+  "firestore": {
+    "tributes": {
+      "schema": "Tribute",
+      "description": "Collection of all public tributes."
+    },
+    "gallery": {
+      "schema": "GalleryImage",
+      "description": "Collection of images shared by visitors."
+    },
+    "gallery_images": {
+      "schema": "GalleryImage",
+      "description": "Collection of images shared by visitors."
+    }
+  }
+}

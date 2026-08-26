@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function() {
+            try {
+                var host = window.location.hostname.toLowerCase();
+                var href = window.location.href.toLowerCase();
+                var isDevOrPreview = host === 'localhost' || host === '127.0.0.1' || host.startsWith('ais-dev-') || host.startsWith('ais-pre-');
+                if (!isDevOrPreview && (host.includes('memorial-dr-sunday-nwaubani') || href.includes('memorial-dr-sunday-nwaubani') || (host.endsWith('.run.app') && host !== 'prof-nwaubani.ai.studio'))) {
+                    window.location.replace('https://prof-nwaubani.ai.studio' + window.location.pathname + window.location.search + window.location.hash);
+                }
+            } catch (e) {
+                console.error('Redirect script error:', e);
+            }
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biography - Prof. Sunday Nwaubani</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script crossorigin="anonymous" src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <script>
+        try {
+            localStorage.setItem('splash_entered', 'true');
+            sessionStorage.setItem('splash_entered', 'true');
+        } catch(e) {}
+    </script>
+    <style>
+        :root {
+            --c-splash: #1c2530;
+            --c-bg: #f4f7f9;
+            --c-text: #2c3e50;
+            --c-accent: #6b8eac; /* Muted sky blue */
+            --c-light-gold: #dce5ec; /* Light cloud blue */
+            --f-heading: 'Cinzel', serif;
+            --f-body: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--c-bg);
+            color: var(--c-text);
+            font-family: var(--f-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            background-image: linear-gradient(180deg, #ffffff 0%, #f4f7f9 100%);
+        }
+
+        h1, h2, h3, .heading-font {
+            font-family: var(--f-heading);
+            font-weight: 600;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .sub-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-bottom: 1rem;
+            display: block;
+            color: var(--c-accent);
+            font-weight: 600;
+        }
+
+        .gsap-fade-up { opacity: 0; transform: translateY(40px); }
+
+        /* Main Navigation */
+        .main-nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 1.5rem 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(107, 142, 172, 0.2);
+            /* Visible by default on inner pages */
+            transform: translateY(0);
+        }
+        .nav-brand {
+            font-family: var(--f-heading);
+            font-size: 1.2rem;
+            color: var(--c-accent);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-menu a {
+            color: var(--c-text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+        .nav-menu a:hover { color: var(--c-accent); }
+        @media (max-width: 768px) {
+            .main-nav { flex-direction: column; gap: 1rem; padding: 1rem; }
+            .nav-menu { gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        }
+
+        /* Biography Content */
+        .page-header {
+            padding: 12rem 5vw 4rem;
+            text-align: center;
+            background: #fff;
+            border-bottom: 1px solid var(--c-light-gold);
+        }
+        .page-header h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: var(--c-accent);
+            margin-bottom: 1rem;
+        }
+        
+        .bio-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem 5vw;
+        }
+        
+        .bio-card {
+            background: #ffffff;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(107, 142, 172, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .bio-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .bio-card h3 {
+            font-size: 1.5rem;
+            color: var(--c-accent);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--c-light-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .bio-card p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 1.2rem;
+            color: var(--c-text);
+        }
+        
+        .bio-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .bio-card { padding: 1.5rem; }
+        }
+
+        /* Footer */
+        footer { padding: 8rem 5vw 4rem; text-align: center; background: #fff; border-top: 1px solid var(--c-light-gold); }
+        .footer-heading { font-size: clamp(4rem, 12vw, 10rem); color: var(--c-accent); margin-bottom: 1rem; }
+        .footer-divider { height: 1px; background: var(--c-light-gold); margin: 4rem 0; }
+        .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; }
+        .footer-bottom a { color: var(--c-accent); text-decoration: none; margin-left: 1rem; }
+        .final-name { font-family: var(--f-heading); font-size: 2.5rem; margin-top: 3rem; color: var(--c-text); }
+        
+    </style>
+</head>
+<body>
+
+    <!-- MAIN NAVIGATION -->
+    <nav class="main-nav" id="main-nav">
+        <a href="index.html#hero" class="nav-brand">PROF. S. NWAUBANI</a>
+        <ul class="nav-menu">
+            <li><a href="index.html#bio">The Man</a></li>
+            <li><a href="biography.html">Biography</a></li>
+            <li><a href="index.html#obituary">Obituary</a></li>
+            <li><a href="index.html#gallery">Gallery</a></li>
+            <li><a href="index.html#condolences">Tributes</a></li>
+            <li><a href="index.html#donations">Donations</a></li>
+        </ul>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+        <span class="sub-label gsap-fade-up">THE LIFE & LEGACY</span>
+        <h1 class="gsap-fade-up">Biography of Professor Sunday Onyebuchi Nwaubani</h1>
+        <p class="gsap-fade-up" style="font-size: 1.2rem; letter-spacing: 0.2em; color: var(--c-accent); margin-top: 1rem;">1952 — 2026</p>
+    </header>
+
+    <!-- BIOGRAPHY CONTENT -->
+    <main class="bio-container">
+        
+        <div class="bio-image-container gsap-fade-up" style="margin-bottom: 4rem; text-align: center;">
+            <img src="https://i.ibb.co/mCDdBbHc/IMG-20190616-212751-449.jpg" alt="Prof. Sunday Nwaubani" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); border: 1px solid var(--c-light-gold);">
+        </div>
+
+        <div class="bio-card gsap-fade-up">
+             <h3>Early Life and Education</h3>
+            <p>Born on 12 April 1952 in Umuojameze Umuopara, Sunday Onyebuchi Nwaubani showed early academic promise that earned him a highly competitive Government Overseas Scholarship, enabling him to study civil engineering abroad between 1975 and 1981. He completed an MSc in Civil Engineering at the Technical University of Civil Engineering in Bucharest, Romania, in 1981, laying a strong technical foundation in structural and materials engineering.</p>
+            
+            <p>His potential was further recognised with a First Class Government Postgraduate Scholarship (1986–1990), under which he pursued a PhD in Civil Engineering at the University of Leeds, United Kingdom, awarded in 1990 for his work on the properties, hydration and durability of pozzolanic mortars and concretes. In 2013, he complemented his technical training with a Postgraduate Certificate in Higher Education Teaching and Learning from Anglia Ruskin University, reflecting a deep and sustained commitment to pedagogical excellence.</p>
+        </div>
+
+        <div class="bio-card gsap-fade-up">
+     <h3>Academic and Professional Career</h3>
+            <p>Prof. Nwaubani began his academic career as a part-time lecturer in concrete technology and construction materials at Leeds Metropolitan University (then Leeds Polytechnic) in 1989–1990. He then spent over a decade at the University of Surrey (1991–2004) as a Lecturer in Civil Engineering, teaching structural analysis, concrete technology and structural design, and directing the MSc/PGDip/PGCert programmes in Civil Engineering.</p>
+            
+            <p>In 2004 he joined Anglia Ruskin University in Cambridge and Chelmsford as a Senior Lecturer, where he served as Head of Civil Engineering and Pathway Leader for the civil engineering discipline, as well as Course Leader for the postgraduate civil engineering programmes from 2004 to 2016. In 2016 he moved to South Africa as an Associate Professor in the School of Civil and Environmental Engineering at the University of the Witwatersrand, Johannesburg, where he coordinated key courses in materials and structures, chaired the School Teaching and Learning Committee, and played a central role in curriculum and research development until 2022. More recently, he was based at the African University of Science and Technology (AUST) in Abuja, Nigeria, continuing his dual vocation as researcher and mentor to postgraduate students.</p>
+        </div>
+
+        <div class="bio-card gsap-fade-up">
+            <h3>Research Focus and Scholarly Impact</h3>
+            <p>Prof. Nwaubani's research centred on sustainability in construction, particularly the use of industrial and agricultural wastes — such as fly ash, paper sludge, waste glass, e-plastics and steel slag — to produce innovative cementitious materials with enhanced durability and reduced environmental impact. He was co-author of the book Construction Materials (Nova Science Publishers, 2011), and published extensively in leading international journals and conference proceedings. As a supervisor, he guided more than 200 undergraduate projects, successfully supervised approximately 17 PhD and over 120 MSc research projects to completion, and continued to supervise advanced research in construction materials throughout his career.</p>
+        </div>
+
+        <div class="bio-card gsap-fade-up">
+              <h3>Recognition, Leadership and Service</h3>
+            <p>Prof. Nwaubani was an NRF-rated researcher in engineering in South Africa, a Senior Fellow of the UK Higher Education Academy (SFHEA) and a Fellow of the Institution of Civil Engineers (FICE). He held memberships across leading professional bodies including the South African Institution of Civil Engineering, the International Association for Bridge and Structural Engineering, the African Materials Research Society and the American Society of Civil Engineers. He served as a Category A Consultant to the South African National Roads Agency (SANRAL) — a designation reserved for internationally recognised experts with a minimum of 20 years' applicable experience — and led consultancy projects for Phillips Petroleum, KNAUF and the European Union. Appointed Research Champion by the Wits Centre of Excellence to coordinate the ARUA international network on construction materials, he also attracted significant grants including GCRF, NRF and ARUA Centre of Excellence funding, as well as an ERASMUS international collaboration with the University of Ljubljana, Slovenia.</p>
+            
+            <p>A generous mentor, devoted family man, and servant of his community, Professor Nwaubani's life was one of profound purpose — lived with faith, guided by love, and defined by the extraordinary impact he had on every life he encountered. His memory endures not only in the academic institutions and infrastructure that bear the mark of his intellect, but in the hearts of all who were fortunate enough to know him.</p>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <h2 class="footer-heading heading-font gsap-fade-up">FOREVER<br>IN OUR HEARTS</h2>
+        <p class="gsap-fade-up" style="font-size: 1.2rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-accent);">Gone but never forgotten</p>
+        <div class="footer-divider gsap-fade-up"></div>
+        <div class="footer-bottom gsap-fade-up">
+            <div>A tribute created with love by the family</div>
+            <div><a href="#">Privacy</a><a href="#">Contact</a></div>
+        </div>
+        <div class="final-name gsap-fade-up">PROF. SUNDAY NWAUBANI</div>
+        <div style="margin-top: 1rem; letter-spacing: 0.2em; color: var(--c-accent);">1952 — 2026</div>
+    </footer>
+
+    <script>
+        // Lenis Smooth Scroll
+        const lenis = new Lenis({ duration: 1.2, smooth: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Fade Up Animations
+        gsap.utils.toArray('.gsap-fade-up').forEach(elem => {
+            gsap.to(elem, { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: elem, start: "top 85%" } });
+        });
+    </script>
+</body>
+</html>
